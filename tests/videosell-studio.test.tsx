@@ -5,10 +5,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createProject } from "../electron/core/project";
 import type { AppSnapshot } from "../src/shared/types";
 import { VideosellStudio } from "../src/components/VideosellStudio";
-import { planSalesReel } from "../src/components/studio/salesReels";
+import { planSalesReel, planShotFilm } from "../src/components/studio/salesReels";
 import { generateSalesReel, initialReelDraft } from "../src/components/studio/ReelCreator";
 import type { StudioProfile } from "../src/shared/profile";
-import type { CutroomAPI } from "../src/shared/types";
+import { CHAT_TEXT_MAX, type CutroomAPI } from "../src/shared/types";
 
 function profile(id: string, name: string): StudioProfile {
   const now = new Date().toISOString();
@@ -73,6 +73,26 @@ describe("VideosellStudio project loading", () => {
     expect(plan.caption).toBe("");
     expect(plan.scenes).toEqual([expect.objectContaining({ headline: "", elements: [], narration: "A caixa chega à porta." })]);
     expect(request).toHaveBeenCalledWith("sendChat", expect.objectContaining({ text: expect.stringContaining(brief) }));
+  });
+
+  it("sends the Reels script request with a filled brand profile within the chat limit", async () => {
+    const { window } = parseHTML("<html><body></body></html>");
+    Object.assign(globalThis, { window, document: window.document });
+    const request = vi.fn(async (method: string, _params?: unknown) => {
+      if (method === "listBrandProofs") return [];
+      return { ...snapshot, messages: [{ role: "assistant", text: "{}" }] };
+    });
+    window.cutroom = { request } as unknown as CutroomAPI;
+    const filled = profile("cheio", "Marca");
+    filled.commercialGoal = "o".repeat(4000);
+    filled.personality = { description: "c".repeat(5000), presentation: "t".repeat(1000) };
+
+    await planShotFilm(filled, { brief: "Reels sobre o produto. ".repeat(80), story: false }).catch(() => undefined);
+
+    const { text } = request.mock.calls.find(([method]) => method === "sendChat")?.[1] as { text: string };
+    // Com 25 mil caracteres o roteiro falhava ("Too big") antes de chegar à IA.
+    expect(text.length).toBeGreaterThan(25_000);
+    expect(text.length).toBeLessThanOrEqual(CHAT_TEXT_MAX);
   });
 
   it("composes the selected visual preset from app input and sends it to the film preview", async () => {

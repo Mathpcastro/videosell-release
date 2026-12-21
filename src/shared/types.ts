@@ -22,6 +22,10 @@ import type {
   StudioProfile,
   StudioProfilePatch,
 } from "./profile";
+
+/** Maior texto que o app manda à IA de uma vez. O roteiro dos Reels já usa uns 23 mil caracteres só de regras, antes do pedido e do contexto da marca. */
+export const CHAT_TEXT_MAX = 120_000;
+
 export type ReasoningEffort =
   "none" | "minimal" | "low" | "medium" | "high" | "xhigh" | "max";
 export interface AgentActivity {
