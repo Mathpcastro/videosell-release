@@ -1,6 +1,6 @@
 {
   "name": "cutroom",
-  "version": "0.9.7",
+  "version": "0.9.8",
   "description": "Avatares de IA para apresentar e vender seu produto.",
   "type": "module",
   "main": "dist-electron/main.js",

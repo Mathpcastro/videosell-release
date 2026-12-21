@@ -52,6 +52,7 @@ import type {
   Project,
   AgentActivity,
 } from "../src/shared/types";
+import { CHAT_TEXT_MAX } from "../src/shared/types";
 import {
   createProject,
   validateProject,
@@ -2196,7 +2197,7 @@ env = { ${Object.entries(env).map(([k, v]) => `${k} = ${toml(v)}`).join(", ")} }
     case "sendChat": {
       const { text, displayText, model, reasoningEffort, images } = z
         .object({
-          text: z.string().trim().min(1).max(25_000),
+          text: z.string().trim().min(1).max(CHAT_TEXT_MAX),
           displayText: z.string().max(2000).optional(),
           /** Photos picked with avatarPhotoPick (ids, never paths). */
           images: z.array(z.string().regex(/^[a-f0-9-]{36}\.(?:jpg|png|webp)$/)).max(2).optional(),
